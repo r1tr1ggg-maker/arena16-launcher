@@ -1,0 +1,30 @@
+name: Build arena16_guard.amxx
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "server-plugin/arena16_guard.sma"
+      - ".github/workflows/build-amxx.yml"
+
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download AMX Mod X Linux scripting SDK
+        run: |
+          mkdir -p /tmp/amxx
+          curl -fsSL "https://www.amxmodx.org/amxxdrop/1.10/amxmodx-1.10.0-git5467-base-linux.tar.gz" -o /tmp/amxx/base.tar.gz
+          tar -xzf /tmp/amxx/base.tar.gz -C /tmp/amxx
+      - name: Compile arena16_guard.sma
+        run: |
+          mkdir -p server-plugin/compiled
+          /tmp/amxx/addons/amxmodx/scripting/amxxpc \
+            -i/tmp/amxx/addons/amxmodx/scripting/include \
+            server-plugin/arena16_guard.sma \
+            -oserver-plugin/compiled/arena16_guard.amxx
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arena16_guard-amxx
+          path: server-plugin/compiled/arena16_guard.amxx
